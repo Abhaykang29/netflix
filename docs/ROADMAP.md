@@ -1,39 +1,27 @@
 # Roadmap
 
-## Milestone 1 — Multiplayer foundation
+## Case 01 — production episode
 
-- [x] Dependency and development setup
-- [x] Cinematic host and phone routes
-- [x] Room code and QR pairing
-- [x] Two-to-eight-player authoritative lobby
-- [x] Phone-to-host test interaction
-- [x] Host/player reconnect behavior
-- [x] Room-domain and Socket.IO integration tests
+- [x] Complete original canonical solution
+- [x] Explicit scene/phase reducer
+- [x] Intentional solo mode
+- [x] Data-driven roles, clues, locations, suspects, and dialogue
+- [x] Three interactive investigation environments
+- [x] Cooperative symbol puzzle
+- [x] Suspect interrogation and private role observations
+- [x] Evidence board, hidden vote, discussion, final accusation, reveal, scoring, and replay
+- [x] Original runtime ambience and interaction audio with mute
+- [x] Same-origin authoritative multiplayer service
+- [x] Durable room state, reconnect tokens, revisions, and idempotency
+- [x] Host + phone controller responsive UI
+- [x] Unit and integration coverage
+- [x] Automated complete solo and two-phone multiplayer runs
+- [ ] Production deployment verification on separate devices
+- [ ] Final adversarial and product QA after deployment
 
-## Milestone 2 — First story beat
+## Case 02 — locked
 
-- [ ] Solo mode and optional phone
-- [ ] Configurable roles and ready state
-- [ ] Explicit intro and role-reveal phases
-- [ ] First location and targeted private clue delivery
-- [ ] Initial data-driven Black Bell content files
-
-## Milestone 3 — Investigation
-
-- [ ] Three locations and interactive clues
-- [ ] Suspect interrogation and role-specific observations
-- [ ] Authoritative investigation timer
-- [ ] Disconnect-safe phase transitions
-
-## Milestone 4 — Accusation and resolution
-
-- [ ] Evidence board
-- [ ] Private accusation voting and disagreement phase
-- [ ] Reveal, scoring, and restart flow
-
-## Milestone 5 — Polish and production readiness
-
-- [ ] Original/public-domain audio architecture and mute control
-- [ ] Motion, accessibility, pacing, and device QA
-- [ ] Rate limits, observability, TLS, and durable room state
-- [ ] WebSocket-capable server deployment and scaling plan
+- [ ] New canonical mystery and environments
+- [ ] Optional clue-placement variants
+- [ ] Expanded audio and original illustrated asset pipeline
+- [ ] Durable Object/WebSocket transport evaluation if Sites exposes bindings

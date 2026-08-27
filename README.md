@@ -1,61 +1,46 @@
 # Black Bell
 
-Black Bell is the first vertical slice of a reusable shared-screen narrative game engine. A laptop, desktop, or TV browser hosts the room; 2–8 players join instantly from phone browsers for private information and simple controls. This repository currently implements **Milestone 1 only: the multiplayer foundation**.
+BLACK BELL is a complete short-form cinematic mystery for one player or a shared screen with phone controllers. **Case 01 — The Black Bell** runs about 8–12 minutes and includes three investigation rooms, private role deductions, a cooperative symbol puzzle, three suspects, interrogation, hidden voting, a final accusation, and a complete reveal.
 
-## What works
+## Play
 
-- Cinematic host title screen and lobby
-- Four-character room creation with unambiguous codes
-- QR and manual phone joining
-- Two to eight controller tabs or phones
-- Duplicate-name resolution and eight-player capacity
-- Phone-to-host “ring the bell” signal
-- Host and player refresh/reconnect tokens
-- Authoritative, Zod-validated Socket.IO server state
-- Unit and live-socket integration tests
+- **Solo:** open `/`, choose **Solo investigation**, and play with mouse, touch, or keyboard. The personal dossier combines specialist observations so the mode feels deliberate rather than under-filled multiplayer.
+- **Multiplayer:** open `/host` on a laptop or television browser. Create a room, then have 2–8 players scan the QR or open `/join` on phones. The first case is paced for 2–4 players.
+- No account, install, password, or runtime AI request is required.
 
-Solo play, roles, private clues, story phases, locations, and accusation mechanics begin in Milestone 2 and later.
+## Episode content
 
-## Requirements
+- Roles: Investigator, Tracker, Empath, Scholar, and scalable support roles
+- Locations: Old Library, Moonlit Greenhouse, Forbidden Society Room
+- Puzzle: Moon → Bell → Thorn → Eye, solved by combining role-specific deductions
+- Suspects: Mara Vale, Elias Crowe, Inez Harrow
+- Canonical solution: [`docs/CASE_01_SOLUTION.md`](docs/CASE_01_SOLUTION.md)
 
-- Node.js 22.13 or newer
-- npm 10 or newer
+## Architecture
 
-## Install and run
+Vinext/React renders the game, phone controller, and semantic interactive scenes. A pure shared reducer owns episode rules. The same-origin `/api/game` service validates multiplayer actions and stores authoritative room aggregates in D1 with optimistic revisions and idempotent action IDs. Clients short-poll the room so the entire production game runs in one Sites deployment—there is no undeployed port-3001 dependency.
+
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/TECH_DECISIONS.md`](docs/TECH_DECISIONS.md), and [`docs/OPEN_SOURCE_RESEARCH.md`](docs/OPEN_SOURCE_RESEARCH.md).
+
+## Local development
 
 ```bash
 npm install
-cp .env.example .env.local
-npm run dev
+npm run dev:web
 ```
 
-Open `http://localhost:3000`. The realtime server listens on port `3001`.
+Open `http://localhost:3000`.
 
-### Join from a phone
-
-The phone and host must be on the same Wi-Fi. Open the host using the laptop’s LAN address, for example `http://192.168.1.25:3000`, so the displayed QR contains that reachable address. Set `NEXT_PUBLIC_SOCKET_URL=http://192.168.1.25:3001` and add the web origin to `ALLOWED_ORIGINS` when using a fixed LAN address. Guest Wi-Fi that isolates devices will block local joining.
-
-## Commands
+## Verification
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev` | Run the web app and realtime server together |
-| `npm run build` | Typecheck and build both deployable units |
-| `npm test` | Run unit and Socket.IO integration tests |
-| `npm run lint` | Check source style and common errors |
-| `npm run format` | Format the repository with Prettier |
+| `npm run typecheck` | TypeScript validation |
+| `npm run lint` | Source quality checks |
+| `npm test` | Reducer, room, server, and integration tests |
+| `npm run test:e2e` | Complete solo and two-phone multiplayer case runs |
+| `npm run build` | Production Sites build |
 
-## Repository shape
+## Original IP and assets
 
-```text
-app/                     Vinext/React host and phone routes
-apps/server/             Authoritative Node.js + Socket.IO server
-components/              Shared presentation components
-lib/                     Browser socket and session helpers
-packages/shared/         Validated protocol and public types
-docs/                    Architecture, design, and roadmap
-```
-
-## Deployment
-
-The Sites-compatible frontend and the long-lived Node Socket.IO server are separate deployables. The frontend can be hosted on an edge/static platform; the realtime server needs a WebSocket-capable Node host. Milestone 1 stores rooms in memory and therefore runs as a single server instance.
+The public project is original and contains no Netflix branding, characters, actors, dialogue, screenshots, or artwork. Current environments and runtime audio are original code-native assets. Provenance is tracked in [`docs/ASSET_SOURCES.md`](docs/ASSET_SOURCES.md).

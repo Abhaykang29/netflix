@@ -1,47 +1,47 @@
 # Architecture
 
-## Boundary
+## One deployable game
 
-Milestone 1 has two deployable units and one shared contract:
+BLACK BELL ships as one Vinext/OpenAI Sites application:
 
-- `app/`: Vinext/React renders the cinematic host at `/` and the phone controller at `/join`.
-- `apps/server/`: a long-lived Node.js process owns rooms and Socket.IO connections.
-- `packages/shared/`: Zod input schemas, acknowledgement types, public room snapshots, and constants.
+- `/` — title, intentional solo mode, and the complete Case 01 scene engine;
+- `/host` — shared multiplayer display and authoritative host controls;
+- `/join` — thumb-first private phone controller;
+- `/api/game` — validated room creation, joining, recovery, polling, and game commands;
+- D1 `DB` — durable room aggregates and revisions;
+- `packages/shared` — content, types, reducer, scoring, and public/private view contracts.
 
-The server is authoritative. Clients request mutations and render complete `RoomState` snapshots; they never decide capacity, identity, names, or connection status.
+This replaces the Milestone 1 split deployment. The production browser never tries to reach port 3001.
 
-## Room model
+## State and authority
 
-A room has an unambiguous four-character code, a private host token, a `LOBBY` phase, creation time, and up to eight players. Each player has a public ID, display name, connection flag, and a secret reconnect token. Tokens never enter broadcast room snapshots.
+`GameState` is a serializable room aggregate with an explicit phase union. `reduceGame` is the only episode-rule mutator. Multiplayer actions run through the same reducer on the server; solo uses it locally.
 
-Duplicate names receive a numeric suffix case-insensitively. A disconnect retains the player’s position. Rejoining with the token restores the same identity. Rooms are eligible for cleanup ten minutes after the host and every player disconnect.
+The server controls phase transitions, deadlines, role assignment, evidence, puzzle state, votes, the accusation, room capacity, names, tokens, and recovery. Clients send intentions and render views. They do not choose the culprit or infer private state.
 
-## Event contract
+## Persistence and concurrency
 
-All client payloads are parsed with Zod before use. Every command responds through an acknowledgement shaped as `{ ok: true, data }` or `{ ok: false, error }`.
+D1 stores one JSON aggregate per four-character room code with a numeric revision and update time. Mutations use compare-and-swap updates (`WHERE revision = ?`) and retry bounded conflicts. Recent action IDs make normal network retries idempotent. Rooms expire after two inactive hours.
 
-| Client event | Purpose |
-| --- | --- |
-| `createRoom` | Create a room and bind the current socket as host |
-| `resumeHost` | Restore host authority after refresh/reconnect |
-| `joinRoom` | Join by name or reclaim a player via token |
-| `pingHost` | Send the current player’s identity to host sockets only |
+Runtime initialization uses two prepared schema statements; the same schema is packaged in `drizzle/0000_case_rooms.sql` for deployment migrations.
 
-| Server event | Purpose |
-| --- | --- |
-| `roomState` | Complete public snapshot after every relevant change |
-| `playerPinged` | Targeted host-only reaction with player name and time |
+## Public and private views
 
-## Security model
+The host receives player names, presence/readiness, public evidence, shared scene state, and vote totals only after every vote is sealed. Phones receive one player’s role and the latest specialist deduction or interrogation observation. Session tokens are SHA-256 hashed before persistence and never enter public snapshots.
 
-- Important state mutates only in `RoomStore` on the server.
-- Zod rejects malformed inputs.
-- Opaque random tokens authorize reconnects and are stored in per-tab `sessionStorage`.
-- Host-only pings use a separate Socket.IO room.
-- `.env*` and generated output are ignored; `.env.example` contains no secrets.
+## Recovery
 
-Short room codes are invitations, not strong authentication. Public deployment still needs rate limiting, TLS, abuse controls, and a durable/scalable state adapter.
+Host and player credentials live in per-tab session storage. Refreshing or waking a phone reloads the same seat and resumes polling. Wrong codes, duplicate names, full rooms, started games, expired rooms, invalid tokens, revision conflicts, and connection loss map to in-world error messages rather than raw exceptions.
 
-## Deployment topology
+## Transport
 
-Vinext/Sites targets an edge frontend. Socket.IO relies on a persistent Node HTTP server, so it deploys separately to a WebSocket-capable container or VM. A future multi-instance server needs shared room persistence and a Socket.IO adapter such as Redis. Cloudflare Durable Objects are an alternative transport implementation behind the same public protocol.
+Active clients poll every 750–800 ms and back off to 1.2–1.4 seconds in the lobby. This same-origin HTTP design is intentionally compatible with the available Sites+D1 deployment. The reducer/view boundary allows a later Durable Object/WebSocket transport without rewriting gameplay.
+
+## Security
+
+- API inputs are parsed with Zod.
+- Host/player actions are separately allow-listed.
+- Secure random tokens authorize seats; hashes are stored in D1.
+- Votes and role clues are redacted by the server selector.
+- Browser clients never receive a separate canonical-solution payload.
+- `.env*`, build output, caches, and test artifacts are ignored.

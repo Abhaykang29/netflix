@@ -1,23 +1,30 @@
-# Game Design — Black Bell
+# Game Design — Case 01
 
-## First case
+## Promise
 
-At a gothic academy, an old bell rings for the first time in a century. A student disappears, leaving the warning: “When the Black Bell rings again, another disappears.” The eventual five-minute slice asks players to identify who acted, why, and where the student is hidden.
+In 8–12 minutes, players investigate a student’s disappearance, share information that no one person receives in multiplayer, solve one logical cabinet puzzle, question three believable suspects, disagree in a private vote, and experience a complete reveal.
 
-The design principle is **private information + shared problem + time pressure**. The host screen supplies atmosphere and the common facts. Phones reveal role-specific observations without automatically combining them, so the fun comes from speaking, interpreting, disagreeing, and deciding together.
+## Social rhythm
 
-## Milestone 1 player psychology
+1. **Role reveal:** every phone establishes a different way of noticing.
+2. **Incident:** the bell, disappearance, and threat create one clear goal.
+3. **Three rooms:** clickable objects reveal shared facts plus private interpretations.
+4. **Cabinet:** Moon–Bell–Thorn–Eye requires the group to combine timeline, physical, behavioral, and historical information.
+5. **Interrogation:** short answers generate specialist observations and expose unrelated lies.
+6. **Private vote:** the split becomes visible only after everyone commits.
+7. **Discussion and accusation:** players defend evidence, then decide as a team.
+8. **Reveal:** the method, motive, victim location, and red herrings are resolved.
 
-This milestone proves the social threshold before story content:
+The desired couch conversation is: “Wait, what does yours say?” “That mud is old.” “She said gate before we did.” “You voted for who?”
 
-1. The title explains the premise in seconds.
-2. The room code and QR make joining feel effortless.
-3. Visible seats reassure the group that every phone connected.
-4. “Ring the bell” gives each player an immediate, named cause-and-effect moment on the shared screen.
-5. Reconnects preserve the gathering instead of punishing normal phone refreshes.
+## Solo design
 
-The controller is intentionally not a miniature desktop game. It has large thumb targets, minimal text, and room for future private clues.
+Solo is not an empty lobby. It begins immediately, labels the player as Investigator, and assembles every relevant specialist note into a personal dossier. The 30-second discussion becomes a short self-challenge that asks the player to test their first theory.
 
-## Content boundary
+## Accessibility
 
-No licensed artwork, logos, performances, or media are present. The engine remains deterministic and has no runtime LLM dependency. Roles, clues, locations, and dialogue become data-driven content in later milestones.
+All critical actions are semantic buttons with keyboard focus. Text duplicates every audio cue. The interface supports touch and responsive type, honors reduced motion, keeps high contrast, and provides a master audio toggle. No interaction requires WASD, precision movement, or game-specific vocabulary.
+
+## Replay
+
+The culprit and solution remain canonical. Replay resets clue order and progress while preserving the fair solution. Later cases may randomize optional clue placement and dialogue variants without changing truth conditions.
